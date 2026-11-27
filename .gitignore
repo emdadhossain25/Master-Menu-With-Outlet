@@ -1,0 +1,25 @@
+# private files - not for the public repo
+Resume_Of_Emdad_Hossain.pdf
+Senior Technical Assessment_ POS 2026.docx
+
+# dependencies
+node_modules/
+
+# env files (secrets)
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+build/
+coverage/
+
+# logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
