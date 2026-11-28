@@ -39,6 +39,21 @@ export async function remove(outletId, menuItemId, db = pool) {
   return rowCount > 0;
 }
 
+// For the sale flow: price + name of the requested items AT THIS OUTLET.
+// Items not assigned to the outlet simply don't come back.
+export async function findForSale(outletId, menuItemIds, db = pool) {
+  const { rows } = await db.query(
+    `SELECT m.id AS "menuItemId", m.name,
+            COALESCE(omi.price_override, m.base_price) AS "unitPrice",
+            (omi.is_available AND m.is_active) AS "sellable"
+     FROM outlet_menu_items omi
+     JOIN menu_items m ON m.id = omi.menu_item_id
+     WHERE omi.outlet_id = $1 AND omi.menu_item_id = ANY($2::int[])`,
+    [outletId, menuItemIds],
+  );
+  return rows;
+}
+
 // The outlet's menu: assigned items with the price the outlet actually charges.
 // onlySellable = what the till shows: item active at HQ AND available at outlet.
 // Uses the uq_outlet_menu_item index (outlet_id is its first column).
