@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as controller from '../controllers/outlet.controller.js';
 import { validate } from '../middlewares/validate.js';
+import inventoryRoutes from './inventory.routes.js';
 import {
   outletIdParams,
   createOutletBody,
@@ -47,5 +48,8 @@ router.delete(
   validate({ params: assignmentParams }),
   controller.unassignMenuItem,
 );
+
+// per-outlet stock
+router.use('/:outletId/inventory', inventoryRoutes);
 
 export default router;
