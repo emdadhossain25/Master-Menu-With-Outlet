@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { id, pagination } from './common.js';
+import { id, pagination, dateRange, validDateRange, validDateRangeMsg } from './common.js';
 
 export const outletSalesParams = z.strictObject({ outletId: id });
 export const saleParams = z.strictObject({ outletId: id, saleId: id });
@@ -18,12 +18,5 @@ export const createSaleBody = z.strictObject({
 
 // ?from=2026-11-01&to=2026-12-01  (to is exclusive)
 export const listSalesQuery = z
-  .strictObject({
-    from: z.coerce.date().optional(),
-    to: z.coerce.date().optional(),
-    ...pagination,
-  })
-  .refine((q) => !q.from || !q.to || q.from < q.to, {
-    message: '"from" must be before "to"',
-    path: ['from'],
-  });
+  .strictObject({ ...dateRange, ...pagination })
+  .refine(validDateRange, validDateRangeMsg);
