@@ -7,6 +7,8 @@ const env = {
   port: Number(process.env.PORT) || 4000,
   databaseUrl: process.env.DATABASE_URL,
   corsOrigin: process.env.CORS_ORIGIN || '*',
+  // true on hosted Postgres (Render), false for local docker
+  databaseSsl: process.env.DATABASE_SSL === 'true',
 };
 
 if (!env.databaseUrl) {

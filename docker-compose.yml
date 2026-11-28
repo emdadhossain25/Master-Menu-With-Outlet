@@ -1,0 +1,28 @@
+# Local Postgres for development.
+# The api and client services get added here later, with their Dockerfiles.
+#
+#   docker compose up -d db      # start
+#   docker compose down          # stop (data kept in the volume)
+#   docker compose down -v       # stop AND delete the data
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pos-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pos
+      POSTGRES_PASSWORD: pos
+      POSTGRES_DB: pos_db
+    # host port 5433 so it doesn't clash with a Postgres already installed on 5432
+    ports:
+      - "5433:5432"
+    volumes:
+      - pos_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pos -d pos_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pos_db_data:
