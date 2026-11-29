@@ -1,0 +1,8 @@
+# Not sent to `docker build` (smaller, faster, and no secrets in the image)
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+Dockerfile
+.dockerignore
