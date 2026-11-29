@@ -2,7 +2,8 @@
 // Every call goes through request(), so base URL, JSON handling and
 // error shape are handled once.
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? '';
+// trailing slash stripped so "https://x.onrender.com/" doesn't become "//api"
+const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
 // Thrown for any non-2xx response. `details` is whatever the API sent
 // (validation issues, insufficient stock list...), so screens can show it.

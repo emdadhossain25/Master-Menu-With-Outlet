@@ -1,0 +1,67 @@
+# Render Blueprint: the whole deployment described as code.
+# Render reads this file from the repo and creates/updates:
+#   pos-db      managed PostgreSQL 16
+#   pos-api     the Express API, built from server/Dockerfile
+#   pos-client  the React build, served as a static site (CDN)
+#
+# Everything is on the free plan and in Singapore (closest region to Dhaka).
+# DB and API MUST share a region to talk over Render's private network.
+
+databases:
+  - name: pos-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+    databaseName: pos_db
+    user: pos
+
+services:
+  # ---------- API ----------
+  - type: web
+    name: pos-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: server # build context = server/, uses server/Dockerfile
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health # Render only routes traffic once this returns 200
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # internal connection string (private network, no SSL needed)
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pos-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+      # the client's public URL, e.g. https://pos-client.onrender.com
+      # sync: false = Render asks for the value in the dashboard (not stored in git)
+      - key: CORS_ORIGIN
+        sync: false
+    # PORT is injected by Render; env.js already reads it.
+    # Migrations run on every start (Dockerfile CMD), so deploys apply new ones.
+
+  # ---------- Client ----------
+  - type: web
+    name: pos-client
+    runtime: static
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION # Vite 8 needs a recent Node; Render's default may be older
+        value: "24"
+      # the API's public URL, e.g. https://pos-api.onrender.com (no trailing slash)
+      # Vite bakes it into the JS at build time.
+      - key: VITE_API_URL
+        sync: false
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      # SPA fallback: /pos/1/sales is a React route, not a file
+      - type: rewrite
+        source: /*
+        destination: /index.html
