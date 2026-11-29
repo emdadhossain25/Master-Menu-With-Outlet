@@ -12,6 +12,9 @@ export default function Layout() {
           <span className="nav-group">HQ</span>
           <NavLink to="/menu-items">Master menu</NavLink>
           <NavLink to="/outlets">Outlets</NavLink>
+          <NavLink to="/reports">Reports</NavLink>
+          <span className="nav-group">Outlet</span>
+          <NavLink to="/pos">POS</NavLink>
         </nav>
       </header>
       <main className="container">
